@@ -13,6 +13,48 @@ export default {
           spaces: 5
         },
         {
+          subject: "Arts",
+          location: "Edinburgh",
+          price: 55,
+          spaces: 20
+        },
+        {
+          subject: "Biology",
+          location: "Manchester",
+          price: 35,
+          spaces: 15
+        },
+        {
+          subject: "Economics",
+          location: "Birmingham",
+          price: 15,
+          spaces: 3
+        },
+        {
+          subject: "Chemistry",
+          location: "Bristol",
+          price: 65,
+          spaces: 15
+        },
+        {
+          subject: "Physics",
+          location: "East London",
+          price: 35,
+          spaces: 10
+        },
+        {
+          subject: "Web Design",
+          location: "Liverpool",
+          price: 100,
+          spaces: 8
+        },
+        {
+          subject: "Painting",
+          location: "Brighton",
+          price: 10,
+          spaces: 2
+        },
+        {
           subject: "English",
           location: "London",
           price: 20,
@@ -68,32 +110,3 @@ export default {
 
   </div>
 </template>
-
-<style scoped>
-.container {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
-  font-family: Arial, sans-serif;
-}
-
-h1 {
-  color: #2563eb;
-}
-
-.lesson {
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  padding: 20px;
-  margin-top: 20px;
-}
-
-button {
-  background-color: #2563eb;
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-}
-</style>
