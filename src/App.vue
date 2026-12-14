@@ -64,61 +64,74 @@ export default {
   },
 
   methods: {
+    // Add lesson to basket
     addToCart(lesson) {
-  this.cartMessage = "";
+      this.cartMessage = "";
 
+      const existingItem = this.cart.find(
+        item =>
+          item.subject === lesson.subject &&
+          item.location === lesson.location
+      );
+
+      if (existingItem) {
+        if (existingItem.quantity < lesson.spaces) {
+          existingItem.quantity++;
+        } else {
+          this.cartMessage = "No more spaces available for this lesson!";
+        }
+      } else {
+        if (lesson.spaces > 0) {
+          this.cart.push({
+            subject: lesson.subject,
+            location: lesson.location,
+            price: lesson.price,
+            quantity: 1,
+            spaces: lesson.spaces
+          });
+        } else {
+          this.cartMessage = "Sorry, no spaces available!";
+        }
+      }
+    },
+
+    // Remove lesson from basket
+    removeFromCart(item) {
   const existingItem = this.cart.find(
-    item =>
-      item.subject === lesson.subject &&
-      item.location === lesson.location
+    cartItem =>
+      cartItem.subject === item.subject &&
+      cartItem.location === item.location
   );
+    if (existingItem) {
+    existingItem.quantity--;
 
-  if (existingItem) {
-    if (existingItem.quantity < lesson.spaces) {
-      existingItem.quantity++;
-    } else {
-      this.cartMessage = "No more spaces available for this lesson!";
-    }
-  } else {
-    if (lesson.spaces > 0) {
-      this.cart.push({
-        subject: lesson.subject,
-        location: lesson.location,
-        price: lesson.price,
-        quantity: 1,
-        spaces: lesson.spaces
-      });
-    } else {
-      this.cartMessage = "Sorry, no spaces available!";
+    if (existingItem.quantity === 0) {
+      this.cart = this.cart.filter(
+        cartItem =>
+          cartItem.subject !== item.subject ||
+          cartItem.location !== item.location
+      );
     }
   }
+  this.cartMessage = "";
 }
   }
 };  
+  
 </script>
-
-
 
 <template>
   <div class="container">
-
     <header class="top-bar">
       <h1>Lessons</h1>
 
-      <button class="cart-button">
-        Cart ({{ cartCount }})
-      </button>
+      <button class="cart-button">Cart ({{ cartCount }})</button>
     </header>
 
     <div class="controls">
-
       <div class="search-control">
         <label>Search</label>
-        <input
-          type="text"
-          v-model="searchText"
-          placeholder="Try hen or art"
-        >
+        <input type="text" v-model="searchText" placeholder="Try hen or art" />
       </div>
 
       <div class="sort-control">
@@ -144,7 +157,6 @@ export default {
       >
         Descending
       </button>
-
     </div>
 
     <p class="lesson-count">
@@ -152,34 +164,26 @@ export default {
     </p>
 
     <div class="lesson-grid">
-
       <div
         class="lesson-card"
         v-for="lesson in sortedLessons"
         :key="lesson.subject + lesson.location"
       >
-
         <h2>{{ lesson.subject }}</h2>
 
         <p>Location: {{ lesson.location }}</p>
         <p>Price: £{{ lesson.price }}</p>
         <p>Spaces: {{ lesson.spaces }}</p>
 
-        <button
-          class="add-button"
-          @click="addToCart(lesson)"
-        >
+        <button class="add-button" @click="addToCart(lesson)">
           Add to Cart
         </button>
-
       </div>
-
     </div>
 
     <!-- Shopping Basket -->
 
     <div class="basket">
-
       <h2>Your Shopping Basket</h2>
 
       <!-- Red error message -->
@@ -187,12 +191,9 @@ export default {
         {{ cartMessage }}
       </p>
 
-      <div v-if="cart.length === 0">
-        Your basket is empty.
-      </div>
+      <div v-if="cart.length === 0">Your basket is empty.</div>
 
       <div v-else>
-
         <div
           v-for="item in cart"
           :key="item.subject + item.location"
@@ -201,14 +202,16 @@ export default {
           <p>{{ item.subject }} - {{ item.location }}</p>
           <p>Quantity: {{ item.quantity }}</p>
           <p>Price: £{{ item.price * item.quantity }}</p>
+
+          <!-- Remove button -->
+          <button class="remove-button" @click="removeFromCart(item)">
+            Remove
+          </button>
         </div>
 
         <h3>Total Items: {{ cartCount }}</h3>
         <h3>Total Price: £{{ cartTotal }}</h3>
-
       </div>
-
     </div>
-
   </div>
 </template>

@@ -15,3 +15,15 @@
   padding: 10px 0;
   border-bottom: 1px solid #ddd;
 }
+.remove-button {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.remove-button:hover {
+  background-color: #b02a37;
+}
