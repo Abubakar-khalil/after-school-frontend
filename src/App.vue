@@ -18,19 +18,18 @@ export default {
 
       confirmedOrder: null,
 
-      lessons: [
-        { subject: "Mathematics", location: "Hendon", price: 100, spaces: 5 },
-        { subject: "English Literature", location: "Colindale", price: 80, spaces: 5 },
-        { subject: "Chess", location: "Brent Cross", price: 90, spaces: 5 },
-        { subject: "Music", location: "Golders Green", price: 95, spaces: 5 },
-        { subject: "Art", location: "Hendon", price: 70, spaces: 5 },
-        { subject: "Coding", location: "Mill Hill", price: 120, spaces: 5 },
-        { subject: "Web Design", location: "Finchley", price: 100, spaces: 5 },
-        { subject: "Painting", location: "Brighton", price: 55, spaces: 5 },
-        { subject: "English", location: "Edgware", price: 20, spaces: 5 },
-        { subject: "Science", location: "London", price: 35, spaces: 5 }
-      ]
+      // API loading and error states
+      isLoading: false,
+      lessonsError: "",
+
+      // Lessons will now be loaded from MongoDB
+      lessons: []
     };
+  },
+
+  // Load lessons when the page opens
+  mounted() {
+    this.fetchLessons();
   },
 
   computed: {
@@ -39,7 +38,7 @@ export default {
     },
 
     sortedLessons() {
-      const search = this.searchText.toLowerCase();
+      const search = this.searchText.toLowerCase().trim();
 
       return this.lessons
         .filter(lesson =>
@@ -52,7 +51,7 @@ export default {
           if (this.sortBy === "subject" || this.sortBy === "location") {
             result = a[this.sortBy].localeCompare(b[this.sortBy]);
           } else {
-            result = a[this.sortBy] - b[this.sortBy];
+            result = Number(a[this.sortBy]) - Number(b[this.sortBy]);
           }
 
           return this.sortOrder === "descending" ? -result : result;
@@ -75,6 +74,43 @@ export default {
   },
 
   methods: {
+    // Fetch lessons from the backend and MongoDB
+    async fetchLessons() {
+      this.isLoading = true;
+      this.lessonsError = "";
+
+      try {
+        const response = await fetch("http://localhost:3000/api/lessons");
+
+        if (!response.ok) {
+          throw new Error("Unable to load lessons from the server.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error("The server returned an invalid lessons list.");
+        }
+
+        this.lessons = data.map(lesson => ({
+          ...lesson,
+          price: Number(lesson.price),
+          spaces: Number(lesson.spaces)
+        }));
+
+        console.log("Lessons loaded from MongoDB:", this.lessons);
+
+      } catch (error) {
+        console.error("Error loading lessons:", error);
+
+        this.lessonsError =
+          "Unable to load lessons. Please check that the backend server is running and try again.";
+
+      } finally {
+        this.isLoading = false;
+      }
+    },
+
     // Add lesson to basket
     addToCart(lesson) {
       this.cartMessage = "";
@@ -101,6 +137,7 @@ export default {
         });
       }
 
+      // Reduce available spaces in the displayed lesson
       lesson.spaces--;
     },
 
@@ -119,6 +156,7 @@ export default {
             lesson.location === item.location
         );
 
+        // Return the space to the lesson
         if (lesson) {
           lesson.spaces++;
         }
@@ -198,8 +236,12 @@ export default {
       this.customerName = "";
       this.customerPhone = "";
       this.checkoutMessage = "";
+      this.cartMessage = "";
       this.confirmedOrder = null;
       this.currentPage = "lessons";
+
+      // Refresh lessons from the backend
+      this.fetchLessons();
     }
   }
 };
@@ -224,71 +266,95 @@ export default {
     <!-- PAGE 1: LESSONS -->
     <div v-if="currentPage === 'lessons'">
 
-      <div class="controls">
-        <div class="search-control">
-          <label>Search</label>
-          <input
-            type="text"
-            v-model="searchText"
-            placeholder="Search lessons or locations"
-          />
-        </div>
+      <!-- Loading message -->
+      <p v-if="isLoading">
+        Loading lessons from the database...
+      </p>
 
-        <div class="sort-control">
-          <label>Sort by</label>
-          <select v-model="sortBy">
-            <option value="subject">Subject</option>
-            <option value="location">Location</option>
-            <option value="price">Price</option>
-            <option value="spaces">Spaces</option>
-          </select>
-        </div>
+      <!-- API error message -->
+      <div v-if="lessonsError" class="error-message">
+        <p>{{ lessonsError }}</p>
 
-        <button
-          :class="{ active: sortOrder === 'ascending' }"
-          @click="sortOrder = 'ascending'"
-        >
-          Ascending
-        </button>
-
-        <button
-          :class="{ active: sortOrder === 'descending' }"
-          @click="sortOrder = 'descending'"
-        >
-          Descending
+        <button @click="fetchLessons">
+          Try Again
         </button>
       </div>
 
-      <p class="lesson-count">
-        Showing {{ sortedLessons.length }} of {{ totalLessons }} lessons
-      </p>
+      <!-- Lesson content -->
+      <div v-if="!isLoading && !lessonsError">
 
-      <p v-if="cartMessage" class="error-message">
-        {{ cartMessage }}
-      </p>
+        <div class="controls">
+          <div class="search-control">
+            <label>Search</label>
 
-      <div class="lesson-grid">
-        <div
-          class="lesson-card"
-          v-for="lesson in sortedLessons"
-          :key="lesson.subject + lesson.location"
-        >
-          <h2>{{ lesson.subject }}</h2>
+            <input
+              type="text"
+              v-model="searchText"
+              placeholder="Search lessons or locations"
+            />
+          </div>
 
-          <p>Location: {{ lesson.location }}</p>
-          <p>Price: £{{ lesson.price }}</p>
-          <p>Spaces: {{ lesson.spaces }}</p>
+          <div class="sort-control">
+            <label>Sort by</label>
+
+            <select v-model="sortBy">
+              <option value="subject">Subject</option>
+              <option value="location">Location</option>
+              <option value="price">Price</option>
+              <option value="spaces">Spaces</option>
+            </select>
+          </div>
 
           <button
-            class="add-button"
-            @click="addToCart(lesson)"
-            :disabled="lesson.spaces <= 0"
+            :class="{ active: sortOrder === 'ascending' }"
+            @click="sortOrder = 'ascending'"
           >
-            {{ lesson.spaces <= 0 ? "Sold Out" : "Add to Cart" }}
+            Ascending
+          </button>
+
+          <button
+            :class="{ active: sortOrder === 'descending' }"
+            @click="sortOrder = 'descending'"
+          >
+            Descending
           </button>
         </div>
-      </div>
 
+        <p class="lesson-count">
+          Showing {{ sortedLessons.length }} of {{ totalLessons }} lessons
+        </p>
+
+        <p v-if="cartMessage" class="error-message">
+          {{ cartMessage }}
+        </p>
+
+        <div v-if="lessons.length === 0">
+          No lessons are currently available.
+        </div>
+
+        <div class="lesson-grid">
+          <div
+            class="lesson-card"
+            v-for="lesson in sortedLessons"
+            :key="lesson._id || lesson.subject + lesson.location"
+          >
+            <h2>{{ lesson.subject }}</h2>
+
+            <p>Location: {{ lesson.location }}</p>
+            <p>Price: £{{ lesson.price }}</p>
+            <p>Spaces: {{ lesson.spaces }}</p>
+
+            <button
+              class="add-button"
+              @click="addToCart(lesson)"
+              :disabled="lesson.spaces <= 0"
+            >
+              {{ lesson.spaces <= 0 ? "Sold Out" : "Add to Cart" }}
+            </button>
+          </div>
+        </div>
+
+      </div>
     </div>
 
     <!-- PAGE 2: BASKET -->
@@ -352,6 +418,7 @@ export default {
 
       <div>
         <label>Full Name</label>
+
         <input
           type="text"
           v-model="customerName"
@@ -361,6 +428,7 @@ export default {
 
       <div>
         <label>Phone Number</label>
+
         <input
           type="tel"
           v-model="customerPhone"
