@@ -3,11 +3,20 @@
 export default {
   data() {
     return {
+      currentPage: "lessons",
+
       cart: [],
       cartMessage: "",
+      checkoutMessage: "",
+
       sortBy: "subject",
       sortOrder: "ascending",
       searchText: "",
+
+      customerName: "",
+      customerPhone: "",
+
+      confirmedOrder: null,
 
       lessons: [
         { subject: "Mathematics", location: "Hendon", price: 100, spaces: 5 },
@@ -25,12 +34,10 @@ export default {
   },
 
   computed: {
-    // Calculate total number of lessons
     totalLessons() {
       return this.lessons.length;
     },
 
-    // Search and sort lessons
     sortedLessons() {
       const search = this.searchText.toLowerCase();
 
@@ -52,7 +59,6 @@ export default {
         });
     },
 
-    // Calculate total items in basket
     cartCount() {
       return this.cart.reduce(
         (total, item) => total + item.quantity,
@@ -60,7 +66,6 @@ export default {
       );
     },
 
-    // Calculate total basket price
     cartTotal() {
       return this.cart.reduce(
         (total, item) => total + item.price * item.quantity,
@@ -74,7 +79,6 @@ export default {
     addToCart(lesson) {
       this.cartMessage = "";
 
-      // Check available spaces
       if (lesson.spaces <= 0) {
         this.cartMessage = "Sorry, no spaces available!";
         return;
@@ -97,7 +101,6 @@ export default {
         });
       }
 
-      // Decrease available spaces
       lesson.spaces--;
     },
 
@@ -110,22 +113,18 @@ export default {
       );
 
       if (existingItem) {
-        // Find original lesson
         const lesson = this.lessons.find(
           lesson =>
             lesson.subject === item.subject &&
             lesson.location === item.location
         );
 
-        // Restore available spaces
         if (lesson) {
           lesson.spaces++;
         }
 
-        // Decrease basket quantity
         existingItem.quantity--;
 
-        // Remove item when quantity reaches zero
         if (existingItem.quantity === 0) {
           this.cart = this.cart.filter(
             cartItem =>
@@ -136,6 +135,71 @@ export default {
       }
 
       this.cartMessage = "";
+    },
+
+    // Open basket page
+    openBasket() {
+      this.cartMessage = "";
+      this.currentPage = "cart";
+    },
+
+    // Go to checkout page
+    proceedToCheckout() {
+      if (this.cart.length === 0) {
+        this.cartMessage = "Your basket is empty!";
+        return;
+      }
+
+      this.checkoutMessage = "";
+      this.currentPage = "checkout";
+    },
+
+    // Confirm booking
+    placeOrder() {
+      this.checkoutMessage = "";
+
+      if (this.cart.length === 0) {
+        this.checkoutMessage = "Your basket is empty!";
+        return;
+      }
+
+      const namePattern = /^[A-Za-z][A-Za-z '-]{1,49}$/;
+
+      if (!namePattern.test(this.customerName.trim())) {
+        this.checkoutMessage = "Please enter a valid name!";
+        return;
+      }
+
+      const phoneDigits = this.customerPhone.replace(/\D/g, "");
+
+      if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+        this.checkoutMessage = "Please enter a valid phone number!";
+        return;
+      }
+
+      // Save booking details before clearing the basket
+      this.confirmedOrder = {
+        customerName: this.customerName.trim(),
+        customerPhone: this.customerPhone.trim(),
+        items: this.cart.map(item => ({ ...item })),
+        total: this.cartTotal
+      };
+
+      // Clear basket after successful booking
+      this.cart = [];
+      this.cartMessage = "";
+
+      // Open confirmation page
+      this.currentPage = "confirmation";
+    },
+
+    // Start a new booking
+    startNewBooking() {
+      this.customerName = "";
+      this.customerPhone = "";
+      this.checkoutMessage = "";
+      this.confirmedOrder = null;
+      this.currentPage = "lessons";
     }
   }
 };
@@ -143,96 +207,117 @@ export default {
 
 <template>
   <div class="container">
+
+    <!-- Header -->
     <header class="top-bar">
       <h1>Lessons</h1>
 
-      <button class="cart-button">
+      <button
+        v-if="currentPage !== 'confirmation'"
+        class="cart-button"
+        @click="openBasket"
+      >
         Cart ({{ cartCount }})
       </button>
     </header>
 
-    <div class="controls">
-      <div class="search-control">
-        <label>Search</label>
-        <input
-          type="text"
-          v-model="searchText"
-          placeholder="Try hen or art"
-        />
-      </div>
+    <!-- PAGE 1: LESSONS -->
+    <div v-if="currentPage === 'lessons'">
 
-      <div class="sort-control">
-        <label>Sort by</label>
-        <select v-model="sortBy">
-          <option value="subject">Subject</option>
-          <option value="location">Location</option>
-          <option value="price">Price</option>
-          <option value="spaces">Spaces</option>
-        </select>
-      </div>
+      <div class="controls">
+        <div class="search-control">
+          <label>Search</label>
+          <input
+            type="text"
+            v-model="searchText"
+            placeholder="Search lessons or locations"
+          />
+        </div>
 
-      <button
-        :class="{ active: sortOrder === 'ascending' }"
-        @click="sortOrder = 'ascending'"
-      >
-        Ascending
-      </button>
-
-      <button
-        :class="{ active: sortOrder === 'descending' }"
-        @click="sortOrder = 'descending'"
-      >
-        Descending
-      </button>
-    </div>
-
-    <p class="lesson-count">
-      Showing {{ sortedLessons.length }} of {{ totalLessons }} lessons
-    </p>
-
-    <div class="lesson-grid">
-      <div
-        class="lesson-card"
-        v-for="lesson in sortedLessons"
-        :key="lesson.subject + lesson.location"
-      >
-        <h2>{{ lesson.subject }}</h2>
-
-        <p>Location: {{ lesson.location }}</p>
-        <p>Price: £{{ lesson.price }}</p>
-        <p>Spaces: {{ lesson.spaces }}</p>
+        <div class="sort-control">
+          <label>Sort by</label>
+          <select v-model="sortBy">
+            <option value="subject">Subject</option>
+            <option value="location">Location</option>
+            <option value="price">Price</option>
+            <option value="spaces">Spaces</option>
+          </select>
+        </div>
 
         <button
-          class="add-button"
-          @click="addToCart(lesson)"
-          :disabled="lesson.spaces <= 0"
+          :class="{ active: sortOrder === 'ascending' }"
+          @click="sortOrder = 'ascending'"
         >
-          {{ lesson.spaces <= 0 ? "Sold Out" : "Add to Cart" }}
+          Ascending
+        </button>
+
+        <button
+          :class="{ active: sortOrder === 'descending' }"
+          @click="sortOrder = 'descending'"
+        >
+          Descending
         </button>
       </div>
+
+      <p class="lesson-count">
+        Showing {{ sortedLessons.length }} of {{ totalLessons }} lessons
+      </p>
+
+      <p v-if="cartMessage" class="error-message">
+        {{ cartMessage }}
+      </p>
+
+      <div class="lesson-grid">
+        <div
+          class="lesson-card"
+          v-for="lesson in sortedLessons"
+          :key="lesson.subject + lesson.location"
+        >
+          <h2>{{ lesson.subject }}</h2>
+
+          <p>Location: {{ lesson.location }}</p>
+          <p>Price: £{{ lesson.price }}</p>
+          <p>Spaces: {{ lesson.spaces }}</p>
+
+          <button
+            class="add-button"
+            @click="addToCart(lesson)"
+            :disabled="lesson.spaces <= 0"
+          >
+            {{ lesson.spaces <= 0 ? "Sold Out" : "Add to Cart" }}
+          </button>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Shopping Basket -->
+    <!-- PAGE 2: BASKET -->
+    <div v-if="currentPage === 'cart'" class="basket">
 
-    <div class="basket">
       <h2>Your Shopping Basket</h2>
 
-      <!-- Error message -->
       <p v-if="cartMessage" class="error-message">
         {{ cartMessage }}
       </p>
 
       <div v-if="cart.length === 0">
-        Your basket is empty.
+        <p>Your basket is empty.</p>
+
+        <button @click="currentPage = 'lessons'">
+          Browse Lessons
+        </button>
       </div>
 
       <div v-else>
+
         <div
           v-for="item in cart"
           :key="item.subject + item.location"
           class="basket-item"
         >
-          <p>{{ item.subject }} - {{ item.location }}</p>
+          <h3>{{ item.subject }}</h3>
+
+          <p>Location: {{ item.location }}</p>
           <p>Quantity: {{ item.quantity }}</p>
           <p>Price: £{{ item.price * item.quantity }}</p>
 
@@ -246,7 +331,112 @@ export default {
 
         <h3>Total Items: {{ cartCount }}</h3>
         <h3>Total Price: £{{ cartTotal }}</h3>
+
+        <button @click="currentPage = 'lessons'">
+          Continue Shopping
+        </button>
+
+        <button @click="proceedToCheckout">
+          Proceed to Checkout
+        </button>
+
       </div>
     </div>
+
+    <!-- PAGE 3: CUSTOMER CHECKOUT -->
+    <div v-if="currentPage === 'checkout'" class="checkout">
+
+      <h2>Customer Checkout</h2>
+
+      <p>Please enter your details to complete your booking.</p>
+
+      <div>
+        <label>Full Name</label>
+        <input
+          type="text"
+          v-model="customerName"
+          placeholder="Enter your full name"
+        />
+      </div>
+
+      <div>
+        <label>Phone Number</label>
+        <input
+          type="tel"
+          v-model="customerPhone"
+          placeholder="Enter your phone number"
+        />
+      </div>
+
+      <h3>Booking Summary</h3>
+
+      <div
+        v-for="item in cart"
+        :key="item.subject + item.location"
+      >
+        <p>
+          {{ item.subject }} -
+          {{ item.quantity }} x £{{ item.price }}
+        </p>
+      </div>
+
+      <h3>Total Price: £{{ cartTotal }}</h3>
+
+      <p v-if="checkoutMessage" class="error-message">
+        {{ checkoutMessage }}
+      </p>
+
+      <button @click="currentPage = 'cart'">
+        Back to Basket
+      </button>
+
+      <button @click="placeOrder">
+        Confirm Booking
+      </button>
+
+    </div>
+
+    <!-- PAGE 4: BOOKING CONFIRMATION -->
+    <div
+      v-if="currentPage === 'confirmation' && confirmedOrder"
+      class="confirmation"
+    >
+
+      <h2>Booking Confirmed!</h2>
+
+      <p>
+        Thank you, {{ confirmedOrder.customerName }}!
+      </p>
+
+      <p>
+        Your booking has been successfully placed.
+      </p>
+
+      <h3>Customer Details</h3>
+
+      <p>Name: {{ confirmedOrder.customerName }}</p>
+      <p>Phone: {{ confirmedOrder.customerPhone }}</p>
+
+      <h3>Booked Lessons</h3>
+
+      <div
+        v-for="item in confirmedOrder.items"
+        :key="item.subject + item.location"
+      >
+        <p>{{ item.subject }} - {{ item.location }}</p>
+        <p>Quantity: {{ item.quantity }}</p>
+        <p>Price: £{{ item.price * item.quantity }}</p>
+      </div>
+
+      <h3>Total Amount: £{{ confirmedOrder.total }}</h3>
+
+      <p>We look forward to seeing you!</p>
+
+      <button @click="startNewBooking">
+        Return to Lessons
+      </button>
+
+    </div>
+
   </div>
 </template>

@@ -1,29 +1,548 @@
+
+/* =========================
+   ERROR MESSAGES
+========================= */
+
 .error-message {
-  color: red;
+  color: #dc2626;
   font-weight: bold;
   margin: 12px 0;
 }
 
+
+/* =========================
+   SHOPPING BASKET
+========================= */
+
 .basket {
   margin-top: 40px;
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.basket h2 {
+  color: #243247;
+  font-size: 26px;
+  margin-bottom: 25px;
+}
+
+.basket h3 {
+  color: #243247;
+  margin-top: 18px;
+}
+
+
+/* =========================
+   BASKET ITEMS
+========================= */
+
+.basket-item {
   padding: 20px;
-  background: white;
+  margin-bottom: 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   border-radius: 10px;
 }
 
-.basket-item {
-  padding: 10px 0;
-  border-bottom: 1px solid #ddd;
+.basket-item h3 {
+  margin-top: 0;
+  color: #334155;
 }
-.remove-button {
-  background-color: #dc3545;
-  color: white;
+
+.basket-item p {
+  color: #64748b;
+  margin: 8px 0;
+}
+
+
+/* =========================
+   BASKET BUTTONS
+========================= */
+
+.basket button {
+  padding: 12px 22px;
+  margin: 8px 8px 8px 0;
   border: none;
-  padding: 8px 14px;
-  border-radius: 5px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Continue Shopping */
+
+.basket button:not(.remove-button):not(:last-child) {
+  background: #e8eef5;
+  color: #334155;
+}
+
+.basket button:not(.remove-button):not(:last-child):hover {
+  background: #d6e1ed;
+  transform: translateY(-2px);
+}
+
+/* Proceed to Checkout */
+
+.basket button:last-child {
+  background: #2563eb;
+  color: white;
+}
+
+.basket button:last-child:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+/* Remove Button */
+
+.remove-button {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .remove-button:hover {
-  background-color: #b02a37;
+  background: #fecaca;
+}
+
+
+/* =========================
+   CUSTOMER CHECKOUT
+========================= */
+
+.checkout {
+  margin-top: 25px;
+  padding: 30px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.checkout h2 {
+  margin-bottom: 15px;
+  color: #243247;
+  font-size: 26px;
+}
+
+.checkout h3 {
+  margin-top: 22px;
+  margin-bottom: 12px;
+  color: #334155;
+}
+
+.checkout p {
+  margin-bottom: 15px;
+  color: #64748b;
+}
+
+.checkout label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.checkout input {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 18px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+  box-sizing: border-box;
+  transition: border 0.2s ease, box-shadow 0.2s ease;
+}
+
+.checkout input:focus {
+  outline: none;
+  border-color: #42b883;
+  box-shadow: 0 0 4px rgba(66, 184, 131, 0.3);
+}
+
+/* Checkout Buttons */
+
+.checkout button {
+  padding: 13px 22px;
+  margin: 8px 8px 8px 0;
+  background: #42b883;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.checkout button:hover {
+  background: #369b6f;
+  transform: translateY(-2px);
+}
+
+/* Checkout validation */
+
+.checkout .error-message {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+
+/* =========================
+   BOOKING CONFIRMATION
+========================= */
+
+.confirmation {
+  max-width: 650px;
+  margin: 45px auto;
+  padding: 35px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.07);
+  text-align: center;
+}
+
+.confirmation h2 {
+  color: #16a34a;
+  font-size: 30px;
+  margin-bottom: 18px;
+}
+
+.confirmation h3 {
+  margin-top: 25px;
+  margin-bottom: 12px;
+  color: #243247;
+}
+
+.confirmation p {
+  color: #64748b;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+
+.confirmation button {
+  margin-top: 25px;
+  padding: 14px 25px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.confirmation button:hover {
+  background: #1d4ed8;
+}
+
+
+/* =========================
+   MOBILE RESPONSIVENESS
+========================= */
+
+@media (max-width: 600px) {
+
+  .basket,
+  .checkout {
+    padding: 18px;
+  }
+
+  .basket h2,
+  .checkout h2 {
+    font-size: 22px;
+  }
+
+  .basket button,
+  .checkout button {
+    width: 100%;
+    margin: 7px 0;
+  }
+
+  .confirmation {
+    margin: 25px auto;
+    padding: 22px;
+  }
+
+  .confirmation h2 {
+    font-size: 25px;
+  }
+
+  .confirmation button {
+    width: 100%;
+  }
+}
+
+/* =========================
+   HOMEPAGE
+========================= */
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f7fb;
+  color: #243247;
+  margin: 0;
+}
+
+/* Main Container */
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 25px;
+}
+
+/* Header */
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 25px;
+  margin-bottom: 30px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.top-bar h1 {
+  color: #2563eb;
+  font-size: 30px;
+  margin: 0;
+}
+
+/* Cart Button */
+
+.cart-button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.cart-button:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+/* Search and Sorting Controls */
+
+.controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 22px;
+  margin-bottom: 20px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.search-control,
+.sort-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.search-control {
+  flex: 1;
+  min-width: 200px;
+}
+
+.sort-control {
+  min-width: 150px;
+}
+
+.controls label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #334155;
+}
+
+.controls input,
+.controls select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+  background: #ffffff;
+  color: #334155;
+}
+
+.controls input:focus,
+.controls select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 4px rgba(37, 99, 235, 0.2);
+}
+
+/* Sorting Buttons */
+
+.controls button {
+  padding: 12px 17px;
+  background: #e8eef5;
+  color: #334155;
+  border: none;
+  border-radius: 7px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.controls button:hover {
+  background: #d6e1ed;
+}
+
+.controls button.active {
+  background: #2563eb;
+  color: white;
+}
+
+/* Lesson Count */
+
+.lesson-count {
+  color: #64748b;
+  font-size: 14px;
+  margin: 20px 0;
+}
+
+/* Lesson Grid */
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+/* Individual Lesson Cards */
+
+.lesson-card {
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lesson-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.09);
+}
+
+.lesson-card h2 {
+  color: #2563eb;
+  font-size: 21px;
+  margin-top: 0;
+  margin-bottom: 18px;
+}
+
+.lesson-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin: 12px 0;
+}
+
+/* Add to Cart Button */
+
+.add-button {
+  width: 100%;
+  margin-top: 15px;
+  padding: 12px;
+  background: #42b883;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.add-button:hover:not(:disabled) {
+  background: #369b6f;
+  transform: translateY(-2px);
+}
+
+.add-button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Homepage Error Messages */
+
+.error-message {
+  background: #fef2f2;
+  padding: 12px;
+  border-radius: 7px;
+  color: #dc2626;
+}
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 850px) {
+  .lesson-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .controls {
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 550px) {
+  .container {
+    padding: 12px;
+  }
+
+  .top-bar {
+    padding: 16px;
+  }
+
+  .top-bar h1 {
+    font-size: 23px;
+  }
+
+  .lesson-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .controls {
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .search-control,
+  .sort-control {
+    width: 100%;
+  }
+
+  .controls button {
+    width: 100%;
+  }
+
+  .lesson-card {
+    padding: 18px;
+  }
 }
