@@ -2,73 +2,24 @@
 export default {
   data() {
     return {
-      cartCount: 0,
+      cart: [],
+      cartMessage: "",
       sortBy: "subject",
       sortOrder: "ascending",
       searchText: "",
 
       lessons: [
-        {
-          subject: "Mathematics",
-          location: "Hendon",
-          price: 100,
-          spaces: 5,
-        },
-        {
-          subject: "English Literature",
-          location: "Colindale",
-          price: 80,
-          spaces: 5,
-        },
-        {
-          subject: "Science",
-          location: "Brent Cross",
-          price: 90,
-          spaces: 5,
-        },
-        {
-          subject: "Music",
-          location: "Golders Green",
-          price: 95,
-          spaces: 5,
-        },
-        {
-          subject: "Art",
-          location: "Hendon",
-          price: 70,
-          spaces: 5,
-        },
-        {
-          subject: "Coding",
-          location: "Mill Hill",
-          price: 120,
-          spaces: 5,
-        },
-        {
-          subject: "Web Design",
-          location: "Finchley",
-          price: 100,
-          spaces: 5,
-        },
-        {
-          subject: "Painting",
-          location: "Brighton",
-          price: 55,
-          spaces: 5,
-        },
-        {
-          subject: "English",
-          location: "Edgware",
-          price: 20,
-          spaces: 5,
-        },
-        {
-          subject: "Science",
-          location: "London",
-          price: 35,
-          spaces: 5,
-        },
-      ],
+        { subject: "Mathematics", location: "Hendon", price: 100, spaces: 5 },
+        { subject: "English Literature", location: "Colindale", price: 80, spaces: 5 },
+        { subject: "Chess", location: "Brent Cross", price: 90, spaces: 5 },
+        { subject: "Music", location: "Golders Green", price: 95, spaces: 5 },
+        { subject: "Art", location: "Hendon", price: 70, spaces: 5 },
+        { subject: "Coding", location: "Mill Hill", price: 120, spaces: 5 },
+        { subject: "Web Design", location: "Finchley", price: 100, spaces: 5 },
+        { subject: "Painting", location: "Brighton", price: 55, spaces: 5 },
+        { subject: "English", location: "Edgware", price: 20, spaces: 5 },
+        { subject: "Science", location: "London", price: 35, spaces: 5 }
+      ]
     };
   },
 
@@ -77,39 +28,77 @@ export default {
       return this.lessons.length;
     },
 
-    
-sortedLessons() {
-  const search = this.searchText.toLowerCase()
+    sortedLessons() {
+      const search = this.searchText.toLowerCase();
 
-  return this.lessons
-    .filter(lesson =>
-      lesson.subject.toLowerCase().includes(search) ||
-      lesson.location.toLowerCase().includes(search)
-    )
-    .sort((a, b) => {
+      return this.lessons
+        .filter(lesson =>
+          lesson.subject.toLowerCase().includes(search) ||
+          lesson.location.toLowerCase().includes(search)
+        )
+        .sort((a, b) => {
+          let result = 0;
 
-      let result = 0
+          if (this.sortBy === "subject" || this.sortBy === "location") {
+            result = a[this.sortBy].localeCompare(b[this.sortBy]);
+          } else {
+            result = a[this.sortBy] - b[this.sortBy];
+          }
 
-      if (this.sortBy === "subject" || this.sortBy === "location") {
-        result = a[this.sortBy].localeCompare(b[this.sortBy])
-      } else {
-        result = a[this.sortBy] - b[this.sortBy]
-      }
+          return this.sortOrder === "descending" ? -result : result;
+        });
+    },
 
-      return this.sortOrder === "descending" ? -result : result
-    })
-}
+    // Calculate total items in basket
+    cartCount() {
+      return this.cart.reduce((total, item) => total + item.quantity, 0);
+    },
+
+    // Calculate total basket price
+    cartTotal() {
+      return this.cart.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
+      );
+    }
   },
 
   methods: {
-    addToCart() {
-      this.cartCount++;
-    },
-  },
-};
+    addToCart(lesson) {
+  this.cartMessage = "";
+
+  const existingItem = this.cart.find(
+    item =>
+      item.subject === lesson.subject &&
+      item.location === lesson.location
+  );
+
+  if (existingItem) {
+    if (existingItem.quantity < lesson.spaces) {
+      existingItem.quantity++;
+    } else {
+      this.cartMessage = "No more spaces available for this lesson!";
+    }
+  } else {
+    if (lesson.spaces > 0) {
+      this.cart.push({
+        subject: lesson.subject,
+        location: lesson.location,
+        price: lesson.price,
+        quantity: 1,
+        spaces: lesson.spaces
+      });
+    } else {
+      this.cartMessage = "Sorry, no spaces available!";
+    }
+  }
+}
+  }
+};  
 </script>
 
-<
+
+
 <template>
   <div class="container">
 
@@ -128,7 +117,7 @@ sortedLessons() {
         <input
           type="text"
           v-model="searchText"
-          placeholder="Try hen, 90 or art"
+          placeholder="Try hen or art"
         >
       </div>
 
@@ -167,23 +156,55 @@ sortedLessons() {
       <div
         class="lesson-card"
         v-for="lesson in sortedLessons"
-        :key="lesson.subject"
+        :key="lesson.subject + lesson.location"
       >
 
         <h2>{{ lesson.subject }}</h2>
 
         <p>Location: {{ lesson.location }}</p>
-
         <p>Price: £{{ lesson.price }}</p>
-
         <p>Spaces: {{ lesson.spaces }}</p>
 
         <button
           class="add-button"
-          @click="addToCart"
+          @click="addToCart(lesson)"
         >
           Add to Cart
         </button>
+
+      </div>
+
+    </div>
+
+    <!-- Shopping Basket -->
+
+    <div class="basket">
+
+      <h2>Your Shopping Basket</h2>
+
+      <!-- Red error message -->
+      <p v-if="cartMessage" class="error-message">
+        {{ cartMessage }}
+      </p>
+
+      <div v-if="cart.length === 0">
+        Your basket is empty.
+      </div>
+
+      <div v-else>
+
+        <div
+          v-for="item in cart"
+          :key="item.subject + item.location"
+          class="basket-item"
+        >
+          <p>{{ item.subject }} - {{ item.location }}</p>
+          <p>Quantity: {{ item.quantity }}</p>
+          <p>Price: £{{ item.price * item.quantity }}</p>
+        </div>
+
+        <h3>Total Items: {{ cartCount }}</h3>
+        <h3>Total Price: £{{ cartTotal }}</h3>
 
       </div>
 

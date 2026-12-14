@@ -1,0 +1,17 @@
+.error-message {
+  color: red;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.basket {
+  margin-top: 40px;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+}
+
+.basket-item {
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+}
