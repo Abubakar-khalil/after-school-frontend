@@ -22,7 +22,7 @@ export default {
       isLoading: false,
       lessonsError: "",
 
-      // Lessons will now be loaded from MongoDB
+      // Lessons will be loaded from MongoDB
       lessons: []
     };
   },
@@ -192,8 +192,8 @@ export default {
       this.currentPage = "checkout";
     },
 
-    // Confirm booking
-    placeOrder() {
+    // Confirm booking and save it to MongoDB
+    async placeOrder() {
       this.checkoutMessage = "";
 
       if (this.cart.length === 0) {
@@ -215,20 +215,46 @@ export default {
         return;
       }
 
-      // Save booking details before clearing the basket
-      this.confirmedOrder = {
+      const booking = {
         customerName: this.customerName.trim(),
         customerPhone: this.customerPhone.trim(),
         items: this.cart.map(item => ({ ...item })),
         total: this.cartTotal
       };
 
-      // Clear basket after successful booking
-      this.cart = [];
-      this.cartMessage = "";
+      try {
+        const response = await fetch("http://localhost:3000/api/bookings", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(booking)
+        });
 
-      // Open confirmation page
-      this.currentPage = "confirmation";
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Unable to save your booking.");
+        }
+
+        this.confirmedOrder = {
+          ...booking,
+          bookingId: data.bookingId
+        };
+
+        // Clear basket after successful database save
+        this.cart = [];
+        this.cartMessage = "";
+
+        // Open confirmation page
+        this.currentPage = "confirmation";
+
+      } catch (error) {
+        console.error("Booking error:", error);
+
+        this.checkoutMessage =
+          error.message || "Unable to save your booking. Please try again.";
+      }
     },
 
     // Start a new booking
