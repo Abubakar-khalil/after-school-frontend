@@ -1,3 +1,4 @@
+
 <script>
 export default {
   data() {
@@ -24,10 +25,12 @@ export default {
   },
 
   computed: {
+    // Calculate total number of lessons
     totalLessons() {
       return this.lessons.length;
     },
 
+    // Search and sort lessons
     sortedLessons() {
       const search = this.searchText.toLowerCase();
 
@@ -51,7 +54,10 @@ export default {
 
     // Calculate total items in basket
     cartCount() {
-      return this.cart.reduce((total, item) => total + item.quantity, 0);
+      return this.cart.reduce(
+        (total, item) => total + item.quantity,
+        0
+      );
     },
 
     // Calculate total basket price
@@ -68,6 +74,12 @@ export default {
     addToCart(lesson) {
       this.cartMessage = "";
 
+      // Check available spaces
+      if (lesson.spaces <= 0) {
+        this.cartMessage = "Sorry, no spaces available!";
+        return;
+      }
+
       const existingItem = this.cart.find(
         item =>
           item.subject === lesson.subject &&
@@ -75,49 +87,58 @@ export default {
       );
 
       if (existingItem) {
-        if (existingItem.quantity < lesson.spaces) {
-          existingItem.quantity++;
-        } else {
-          this.cartMessage = "No more spaces available for this lesson!";
-        }
+        existingItem.quantity++;
       } else {
-        if (lesson.spaces > 0) {
-          this.cart.push({
-            subject: lesson.subject,
-            location: lesson.location,
-            price: lesson.price,
-            quantity: 1,
-            spaces: lesson.spaces
-          });
-        } else {
-          this.cartMessage = "Sorry, no spaces available!";
-        }
+        this.cart.push({
+          subject: lesson.subject,
+          location: lesson.location,
+          price: lesson.price,
+          quantity: 1
+        });
       }
+
+      // Decrease available spaces
+      lesson.spaces--;
     },
 
     // Remove lesson from basket
     removeFromCart(item) {
-  const existingItem = this.cart.find(
-    cartItem =>
-      cartItem.subject === item.subject &&
-      cartItem.location === item.location
-  );
-    if (existingItem) {
-    existingItem.quantity--;
-
-    if (existingItem.quantity === 0) {
-      this.cart = this.cart.filter(
+      const existingItem = this.cart.find(
         cartItem =>
-          cartItem.subject !== item.subject ||
-          cartItem.location !== item.location
+          cartItem.subject === item.subject &&
+          cartItem.location === item.location
       );
+
+      if (existingItem) {
+        // Find original lesson
+        const lesson = this.lessons.find(
+          lesson =>
+            lesson.subject === item.subject &&
+            lesson.location === item.location
+        );
+
+        // Restore available spaces
+        if (lesson) {
+          lesson.spaces++;
+        }
+
+        // Decrease basket quantity
+        existingItem.quantity--;
+
+        // Remove item when quantity reaches zero
+        if (existingItem.quantity === 0) {
+          this.cart = this.cart.filter(
+            cartItem =>
+              cartItem.subject !== item.subject ||
+              cartItem.location !== item.location
+          );
+        }
+      }
+
+      this.cartMessage = "";
     }
   }
-  this.cartMessage = "";
-}
-  }
-};  
-  
+};
 </script>
 
 <template>
@@ -125,13 +146,19 @@ export default {
     <header class="top-bar">
       <h1>Lessons</h1>
 
-      <button class="cart-button">Cart ({{ cartCount }})</button>
+      <button class="cart-button">
+        Cart ({{ cartCount }})
+      </button>
     </header>
 
     <div class="controls">
       <div class="search-control">
         <label>Search</label>
-        <input type="text" v-model="searchText" placeholder="Try hen or art" />
+        <input
+          type="text"
+          v-model="searchText"
+          placeholder="Try hen or art"
+        />
       </div>
 
       <div class="sort-control">
@@ -175,8 +202,12 @@ export default {
         <p>Price: £{{ lesson.price }}</p>
         <p>Spaces: {{ lesson.spaces }}</p>
 
-        <button class="add-button" @click="addToCart(lesson)">
-          Add to Cart
+        <button
+          class="add-button"
+          @click="addToCart(lesson)"
+          :disabled="lesson.spaces <= 0"
+        >
+          {{ lesson.spaces <= 0 ? "Sold Out" : "Add to Cart" }}
         </button>
       </div>
     </div>
@@ -186,12 +217,14 @@ export default {
     <div class="basket">
       <h2>Your Shopping Basket</h2>
 
-      <!-- Red error message -->
+      <!-- Error message -->
       <p v-if="cartMessage" class="error-message">
         {{ cartMessage }}
       </p>
 
-      <div v-if="cart.length === 0">Your basket is empty.</div>
+      <div v-if="cart.length === 0">
+        Your basket is empty.
+      </div>
 
       <div v-else>
         <div
@@ -203,8 +236,10 @@ export default {
           <p>Quantity: {{ item.quantity }}</p>
           <p>Price: £{{ item.price * item.quantity }}</p>
 
-          <!-- Remove button -->
-          <button class="remove-button" @click="removeFromCart(item)">
+          <button
+            class="remove-button"
+            @click="removeFromCart(item)"
+          >
             Remove
           </button>
         </div>
