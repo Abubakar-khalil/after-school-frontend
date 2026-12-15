@@ -80,7 +80,7 @@ export default {
       this.lessonsError = "";
 
       try {
-        const response = await fetch("http://localhost:3000/api/lessons");
+        const response = await fetch("https://m01044595-after-school-backend.onrender.com/api/lessons");
 
         if (!response.ok) {
           throw new Error("Unable to load lessons from the server.");
@@ -223,7 +223,7 @@ export default {
       };
 
       try {
-        const response = await fetch("http://localhost:3000/api/bookings", {
+        const response = await fetch("https://m01044595-after-school-backend.onrender.com/api/bookings", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
